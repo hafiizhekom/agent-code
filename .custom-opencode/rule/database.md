@@ -1,9 +1,10 @@
-# Aturan testing
+# Aturan database
 
-Berlaku hanya saat menulis atau mengubah test, atau saat mengubah perilaku yang sudah punya test. Abaikan bagian ini untuk pekerjaan lain.
+Berlaku hanya saat pekerjaan menyentuh SQL, migration, seeder, atau akses database. Abaikan bagian ini untuk pekerjaan lain.
 
-- Nama test menjelaskan perilaku yang diuji, bukan nama fungsinya.
-- Satu test, satu alasan untuk gagal.
-- Test tidak boleh bergantung pada jaringan atau layanan eksternal. Pakai tiruan (mock).
-- Jalankan test yang relevan sebelum menyatakan pekerjaan selesai, dan laporkan hasilnya.
-- Jangan menghapus atau melonggarkan test yang gagal supaya lulus. Perbaiki penyebabnya atau tanyakan dulu.
+- Query selalu berparameter. Jangan menyusun SQL dengan menggabungkan string dari input pengguna.
+- Hindari `SELECT *`. Sebut kolom yang dibutuhkan.
+- Jangan mengubah migration yang sudah dijalankan. Buat migration baru.
+- Perubahan yang menghapus atau mengubah data harus disertai rencana rollback, dijelaskan di akhir jawaban.
+- Jangan menjalankan `DROP`, `TRUNCATE`, atau `DELETE` tanpa `WHERE` tanpa persetujuan eksplisit.
+- Nama tabel dan kolom memakai huruf kecil dengan garis bawah (snake_case).
