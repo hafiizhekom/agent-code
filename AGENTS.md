@@ -1,13 +1,5 @@
 # [Nama Project]
 
-<!--
-PETUNJUK (hapus blok ini setelah menyalin ke project):
-- Ganti semua teks dalam [kurung siku] dengan isi project kamu.
-- Tulis hanya hal yang tidak bisa agent simpulkan sendiri dari membaca kode.
-- Semua isi file ini dibaca agent di setiap sesi. Singkat lebih baik daripada lengkap.
-- Aturan yang wajib ditegakkan sebaiknya dijadikan permission atau plugin, bukan hanya ditulis di sini.
--->
-
 ## Tujuan
 
 [Satu atau dua kalimat: apa yang dibangun, untuk siapa, dan masalah apa yang diselesaikan.]
