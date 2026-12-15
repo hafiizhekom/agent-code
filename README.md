@@ -24,6 +24,16 @@ Folder `.custom-opencode/` berisi pengaturan tambahan non-bawaan:
 
 OpenCode memuat file global, lalu `AGENTS.md` dari folder kerja naik ke root project. `AGENTS.md` di subfolder dimuat saat agent membaca atau mendaftar isi folder itu, jadi aturan detail per folder bisa ditaruh di sana tanpa harus membuka OpenCode dari subfolder tersebut.
 
+## Cakupan konfigurasi (Global, Project, Local)
+
+Claude Code membagi konfigurasi ke dalam 3 cakupan (*scope*), sedangkan OpenCode hanya memiliki 2 cakupan bawaan (Global dan Project) sehingga level Local perlu diakali:
+
+| Cakupan | Claude Code | Padanan di OpenCode | Status Git & Keterangan |
+|---|---|---|---|
+| **Global** *(semua project di device)* | `~/.claude/CLAUDE.md`<br>`~/.claude/settings.json`<br>`~/.claude/agents/`, `skills/`, `commands/` | `~/.config/opencode/AGENTS.md`<br>`~/.config/opencode/opencode.json`<br>`~/.config/opencode/agents/`, `skills/`, `commands/` | Tidak masuk repo Git mana pun. Berlaku lintas project di device Anda. |
+| **Project / Normal** *(share ke repo/team)* | `CLAUDE.md`<br>`.claude/settings.json`<br>`.claude/agents/`, `skills/`, `commands/` | `AGENTS.md`<br>`opencode.json`<br>`.opencode/agents/`, `skills/`, `commands/` | Di-commit ke Git untuk dibagikan ke tim (kecuali sengaja di-ignore). |
+| **Local** *(1 project di device ini saja)* | `CLAUDE.local.md`<br>`.claude/settings.local.json` *(auto-ignore Git)* | **Tidak ada file `.local` resmi bawaan.**<br>• Instruksi: buat file di `.custom-opencode/rule/local.md` (termuat via `instructions` di `opencode.json`).<br>• Config mesin: jalankan dengan env `OPENCODE_CONFIG=./.custom-opencode/opencode.local.json opencode`. | Tidak auto-ignore; tambahkan file `.local` tersebut secara manual ke `.gitignore`. |
+
 ## OpenCode dibandingkan Claude Code
 
 Keterangan kolom **Status**:
@@ -68,7 +78,7 @@ Cek versi dengan `opencode --version` dan bandingkan dengan dokumentasi yang ses
 | Field frontmatter skill yang kaya | `disable-model-invocation`, `argument-hint`, `allowed-tools`. OpenCode hanya mengenali `name`, `description`, `license`. Selain itu, di Claude Code argumen (`$ARGUMENTS`, `$1`, `$2`) bisa dipakai di **keduanya** (skill maupun command), sedangkan di OpenCode argumen **hanya bisa di command**, tidak di skill. | Batasi tool lewat `permission` di `opencode.json` (bisa per agent). Untuk argumen, wajib pakai command dengan `$ARGUMENTS` atau `$1`, `$2`, dst.; `description` command tampil sebagai petunjuk saat mengetik `/`. | ✅ |
 | Membatasi skill hanya untuk pemanggilan manual | Di Claude Code, `disable-model-invocation: true` membuat skill hanya jalan kalau diketik `/nama`; Claude tidak memakainya sendiri dari prompt. Di OpenCode skill tidak bisa dibatasi seperti itu: agent melihat daftar skill dan bisa memuatnya otomatis dari prompt biasa. Skill juga tetap bisa dipanggil manual, dengan menyebut namanya di prompt atau lewat command yang menyuruh agent memakai skill itu. | Agar hanya jalan saat dipicu manual, tulis langkahnya langsung di isi command, bukan di skill. Agar agent meminta persetujuan dulu sebelum memuat skill, atur `permission.skill` ke `ask` untuk skill itu. Menolak sepenuhnya (`deny`) kemungkinan juga menutup jalur manual lewat command, karena command memakai tool skill yang sama (kesimpulan, belum diuji). | ✅ perilaku default, ⚠️ `ask` dan `deny` |
 | `.claude/rules/` | Folder file aturan Markdown. Tanpa `paths:` di frontmatter, dimuat tiap sesi; dengan `paths:`, hanya saat Claude bekerja dengan file yang cocok dengan pola glob. | Folder `.custom-opencode/rule/` yang didaftarkan lewat `instructions` di `opencode.json` (contoh ada di branch ini). Rule dimuat tiap sesi, jadi tulis cakupannya di dalam file ("Berlaku hanya saat ..."). Cakupan per folder: `AGENTS.md` subfolder. Cakupan per tugas: skill. | ✅ fitur Claude Code, ✅ `AGENTS.md` subfolder, ⚠️ `instructions`, ⚠️ detail `paths:` |
-| File pribadi per project | `CLAUDE.local.md` dan `.claude/settings.local.json` (tidak di-commit). | Preferensi pribadi lintas project: `~/.config/opencode/AGENTS.md` dan `opencode.json` global. Khusus satu project: file rule yang di-gitignore dan didaftarkan di `instructions` (belum diuji). | ✅ global, ⚠️ gitignore |
+| File pribadi per project | `CLAUDE.local.md` dan `.claude/settings.local.json` (tidak di-commit). | Preferensi pribadi lintas project: `~/.config/opencode/AGENTS.md` dan `opencode.json` global. Khusus satu project: `.custom-opencode/rule/local.md` (di-gitignore) dan env `OPENCODE_CONFIG` (lihat bagian *Cakupan konfigurasi* di atas). | ✅ global, ⚠️ workaround local |
 | Output styles | Mengubah gaya jawaban agent. OpenCode hanya punya tema tampilan. | Tulis gaya jawaban di `AGENTS.md` (global untuk semua project). Atau buat agent kustom: isi file agent menjadi system prompt, sehingga bisa dipakai sebagai gaya tertentu (pindah dengan `Tab` jika mode primary). | ✅ system prompt agent, ⚠️ sebagai pengganti output style |
 | Plugin marketplace, status line, agent teams | Fitur Claude Code. | Belum dicek. | ⚠️ |
 
