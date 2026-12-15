@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Terapkan aturan ini saat menulis atau mengubah test, atau saat mengubah perilaku kode yang sudah memiliki test.
+---
+
 # Aturan testing
 
 Berlaku hanya saat menulis atau mengubah test, atau saat mengubah perilaku yang sudah punya test. Abaikan bagian ini untuk pekerjaan lain.

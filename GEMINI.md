@@ -1,3 +1,9 @@
+<!--
+Template instruksi project untuk Google Antigravity (hapus blok komentar ini setelah disalin).
+Isi bagian yang bertanda [...]. Untuk aturan modular per folder atau topik khusus,
+gunakan .agent/rules/ dengan frontmatter trigger (always_on, glob, model_decision, manual).
+-->
+
 # [Nama Project]
 
 ## Tujuan
@@ -54,3 +60,4 @@ Tulis aturan yang spesifik dan bisa dicek. Contoh bentuknya:
 Baca file berikut hanya jika relevan dengan tugasnya:
 
 - `[docs/nama-file.md]`: [kapan perlu dibaca]
+- `.agent/rules/`: aturan modular yang aktif otomatis sesuai mode `trigger` masing-masing (misalnya `database.md` untuk folder `database/` dan `testing.md` saat menulis test).

@@ -1,105 +1,84 @@
-# agent-coding: branch `opencode`
+# agent-coding: branch `antigravity`
 
-Konfigurasi agent coding untuk [OpenCode](https://opencode.ai): instruksi, skills, command, dan agent dengan memori persisten yang bisa disalin ke project sendiri.
+Konfigurasi agent coding untuk [Google Antigravity](https://antigravity.google): instruksi project, rules modular, skills, workflows, dan persona dengan memori persisten yang bisa disalin ke project sendiri.
 
-Ini satu dari beberapa branch di repo `agent-coding`, satu branch per tool. Gambaran semua branch ada di [README branch `main`](https://github.com/[username]/agent-coding/tree/main). Di branch ini, OpenCode dibandingkan dengan **Claude Code sebagai acuan**.
+Ini satu dari beberapa branch di repo `agent-coding`, satu branch per tool. Gambaran semua branch ada di [README branch `main`](https://github.com/[username]/agent-coding/tree/main). Di branch ini, Google Antigravity dibandingkan dengan **Claude Code sebagai acuan**.
 
 ## Cara pakai
 
-**Untuk satu project**: salin `AGENTS.md`, `opencode.json`, folder `.opencode/`, dan folder `.custom-opencode/` ke root project, lalu isi bagian yang bertanda `[...]`. Tiap file contoh berisi komentar singkat yang menjelaskan fungsinya; hapus komentar itu setelah disalin.
+**Untuk satu project**: salin `GEMINI.md`, folder `.agent/`, dan folder `.custom-antigravity/` ke root project, lalu isi bagian yang bertanda `[...]`. Tiap file contoh berisi komentar singkat yang menjelaskan fungsinya; hapus komentar itu setelah disalin.
 
-Folder `.custom-opencode/` berisi pengaturan tambahan non-bawaan:
-- `rule/` — rule tambahan yang didaftarkan lewat field `instructions` di `opencode.json` (pakai pola `*.md`, jadi tambah/hapus file rule tanpa perlu ubah config).
-- `agent-memory/<nama-agent>/MEMORY.md` — memori persisten per subagent yang dibaca dan ditulis lewat instruksi di prompt agent terkait (misalnya `bug-tracker.md`). Tambahkan ke `.gitignore` jika tidak ingin di-commit.
+Isi folder `.agent/` dan `.custom-antigravity/`:
+- `.agent/rules/` — aturan modular yang diaktifkan otomatis atau manual lewat YAML frontmatter `trigger` (`always_on`, `glob`, `model_decision`, `manual`). Di branch ini, aturan database (`database.md` dengan `trigger: glob`) dan aturan testing (`testing.md` dengan `trigger: model_decision`) dipisahkan dari `GEMINI.md`.
+- `.agent/skills/` — paket pengetahuan dan skrip yang dimuat agen sesuai kebutuhan tugas.
+- `.agent/workflows/` — prompt tersimpan dan persona agen yang dipanggil manual dengan `/nama` (misalnya `/review`, `/check-updates`, `/test-case`, `/bug-tracker`, `/reviewer`).
+- `.custom-antigravity/agent-memory/<nama>/MEMORY.md` — folder konvensi non-bawaan untuk memori persisten per workflow persona (contoh pada branch ini: `.agent/workflows/bug-tracker.md`) yang dibaca dan diperbarui lewat instruksi eksplisit di prompt. Tambahkan `.custom-antigravity/` ke `.gitignore` jika catatan memori tidak ingin di-commit ke repository tim.
 
-**Untuk semua project (pribadi)**: salin ke folder global OpenCode.
+**Untuk semua project (pribadi)**: salin ke folder global `~/.gemini/`.
 
 | Dari repo ini | Ke |
 |---|---|
-| `AGENTS.md` | `~/.config/opencode/AGENTS.md` |
-| `opencode.json` | `~/.config/opencode/opencode.json` |
-| `.opencode/skills/` | `~/.config/opencode/skills/` |
-| `.opencode/commands/` | `~/.config/opencode/commands/` |
-| `.opencode/agents/` | `~/.config/opencode/agents/` |
+| `GEMINI.md` | `~/.gemini/GEMINI.md` |
+| `.agent/rules/` | `~/.gemini/antigravity/rules/` |
+| `.agent/skills/` | `~/.gemini/antigravity/skills/` |
+| `.agent/workflows/` | `~/.gemini/antigravity/global_workflows/` |
 
-OpenCode memuat file global, lalu `AGENTS.md` dari folder kerja naik ke root project. `AGENTS.md` di subfolder dimuat saat agent membaca atau mendaftar isi folder itu, jadi aturan detail per folder bisa ditaruh di sana tanpa harus membuka OpenCode dari subfolder tersebut.
+Antigravity memuat instruksi dan aturan global terlebih dahulu, lalu menggabungkannya dengan `GEMINI.md` (atau `AGENTS.md`) serta `.agent/` di root project/workspace. Karena Antigravity tidak otomatis memuat file instruksi di dalam subfolder seperti `database/AGENTS.md`, aturan khusus folder diletakkan di `.agent/rules/` dengan `trigger: glob` (contoh pada branch ini: `.agent/rules/database.md`).
 
 ## Cakupan konfigurasi (Global, Project, Local)
 
-Claude Code membagi konfigurasi ke dalam 3 cakupan (*scope*), sedangkan OpenCode hanya memiliki 2 cakupan bawaan (Global dan Project) sehingga level Local perlu diakali:
+Claude Code membagi konfigurasi ke dalam 3 cakupan (*scope*), sedangkan Antigravity hanya memiliki 2 cakupan bawaan (Global dan Project) tanpa file `.local` auto-ignore bawaan sehingga rule lokal perlu diakali:
 
-| Cakupan | Claude Code | Padanan di OpenCode | Status Git & Keterangan |
+| Cakupan | Claude Code | Padanan di Google Antigravity | Status Git & Keterangan |
 |---|---|---|---|
-| **Global** *(semua project di device)* | `~/.claude/CLAUDE.md`<br>`~/.claude/settings.json`<br>`~/.claude/agents/`, `skills/`, `commands/` | `~/.config/opencode/AGENTS.md`<br>`~/.config/opencode/opencode.json`<br>`~/.config/opencode/agents/`, `skills/`, `commands/` | Tidak masuk repo Git mana pun. Berlaku lintas project di device Anda. |
-| **Project / Normal** *(share ke repo/team)* | `CLAUDE.md`<br>`.claude/settings.json`<br>`.claude/agents/`, `skills/`, `commands/` | `AGENTS.md`<br>`opencode.json`<br>`.opencode/agents/`, `skills/`, `commands/` | Di-commit ke Git untuk dibagikan ke tim (kecuali sengaja di-ignore). |
-| **Local** *(1 project di device ini saja)* | `CLAUDE.local.md`<br>`.claude/settings.local.json` *(auto-ignore Git)* | **Tidak ada file `.local` resmi bawaan.**<br>• Instruksi: buat file di `.custom-opencode/rule/local.md` (termuat via `instructions` di `opencode.json`).<br>• Config mesin: jalankan dengan env `OPENCODE_CONFIG=./.custom-opencode/opencode.local.json opencode`. | Tidak auto-ignore; tambahkan file `.local` tersebut secara manual ke `.gitignore`. |
+| **Global** *(semua project di device)* | `~/.claude/CLAUDE.md`<br>`~/.claude/settings.json`<br>`~/.claude/agents/`, `skills/`, `commands/` | `~/.gemini/GEMINI.md`<br>`~/.gemini/antigravity/mcp_config.json`<br>`~/.gemini/antigravity/rules/`, `skills/`, `global_workflows/`<br>Pengaturan izin & preferensi di UI IDE | Tidak masuk repo Git mana pun. Berlaku lintas project di device Anda. |
+| **Project / Normal** *(share ke repo/team)* | `CLAUDE.md`<br>`.claude/settings.json`<br>`.claude/agents/`, `skills/`, `commands/` | `GEMINI.md` (atau `AGENTS.md`)<br>`.agent/rules/`, `.agent/skills/`, `.agent/workflows/` | Di-commit ke Git untuk dibagikan ke tim (kecuali sengaja di-ignore). |
+| **Local** *(1 project di device ini saja)* | `CLAUDE.local.md`<br>`.claude/settings.local.json` *(auto-ignore Git)* | **Tidak ada file `.local` resmi bawaan yang auto-ignore.**<br>• Instruksi lokal: buat file `.agent/rules/local.md` (misal dengan `trigger: always_on`) lalu masukkan ke `.gitignore`.<br>• Memori lokal: masukkan `.custom-antigravity/` ke `.gitignore` jika tidak ingin di-commit.<br>• Izin & MCP: diatur di level global IDE masing-masing developer. | Tidak auto-ignore; tambahkan `.agent/rules/local.md` (dan `.custom-antigravity/` bila perlu) secara manual ke `.gitignore`. |
 
-## OpenCode dibandingkan Claude Code
+## Google Antigravity dibandingkan Claude Code
 
 Keterangan kolom **Status**:
 - ✅ Terverifikasi dari dokumentasi resmi atau tes langsung (dicek 2026-12-15)
 - ⚠️ Berdasarkan pengetahuan umum atau sumber non-resmi; cek ulang sebelum diandalkan
 
-Karena Claude Code dijadikan acuan, status ⚠️ tetap dipertahankan untuk sisi Claude Code juga, bukan hanya OpenCode.
-
-**Catatan versi.** Dokumentasi OpenCode punya versi V1 dan V2 yang isinya berbeda, dan perbedaannya memengaruhi hal-hal di bawah:
-- V1 membaca `CLAUDE.md` sebagai fallback kalau tidak ada `AGENTS.md`. V2 hanya mengenali `AGENTS.md`.
-- Pemuatan `AGENTS.md` di subfolder dijelaskan di dokumentasi V2. Dokumentasi V1 yang dibaca lebih dulu hanya menyebut arah ke atas. Tes langsung (OpenCode dibuka dari root, file `database/AGENTS.md` terbaca) sesuai dengan V2.
-- Field `instructions` di `opencode.json`: halaman config utama menyatakan entrinya dimuat bersama `AGENTS.md`, sedangkan halaman preview V2 (v2.opencode.ai) menyebutnya belum dimuat. Uji di versimu: taruh aturan yang mudah dikenali di salah satu file rule dan lihat apakah terpakai. Kalau tidak aktif, tulis path file rule langsung di `AGENTS.md`.
-- Format izin dan agent di config berbeda (V1: `permission` berbentuk objek dan bagian `agent`; V2: `permissions` berbentuk daftar berurutan dan bagian `agents`).
-
-Cek versi dengan `opencode --version` dan bandingkan dengan dokumentasi yang sesuai.
+Karena Claude Code dijadikan acuan, status ⚠️ tetap dipertahankan untuk sisi Claude Code juga, bukan hanya Antigravity.
 
 ### Padanan fitur
 
-| Fitur | OpenCode | Claude Code | Status |
+| Fitur | Google Antigravity | Claude Code | Status |
 |---|---|---|---|
-| File instruksi project | `AGENTS.md` (V1 juga fallback ke `CLAUDE.md`) | `CLAUDE.md`. Dokumentasi resmi menyatakan tidak membaca `AGENTS.md`; sumber non-resmi menyebut versi baru bisa | ✅ OpenCode, ⚠️ `AGENTS.md` di Claude Code |
-| File instruksi global | `~/.config/opencode/AGENTS.md` | `~/.claude/CLAUDE.md` | ✅ |
-| Instruksi di subfolder | Dimuat saat agent membaca atau mendaftar isi folder itu, sekali per sesi | Dimuat saat Claude membaca file di folder itu | ✅ keduanya |
-| Memuat file tambahan | Tulis path file langsung di `AGENTS.md` (misalnya `database/contoh.sql`); agent membacanya saat perlu. Atau field `instructions` di `opencode.json` (file, glob, atau URL) | `@path/file` di dalam `CLAUDE.md` | ✅ path langsung (tes langsung), ✅ `@path`, ⚠️ `instructions` (dokumentasi saling bertentangan) |
-| File konfigurasi mesin | `opencode.json`: model, izin, MCP, plugin. Global di `~/.config/opencode/`, project di root | `.claude/settings.json` (izin, model, hooks, env) dan `.mcp.json` (MCP) | ✅ |
-| Konfigurasi level organisasi | Config sistem (misalnya `/etc/opencode/opencode.json`) dan `policies` untuk memblokir provider, MCP, skill, atau plugin | Managed settings (misalnya `/etc/claude-code/managed-settings.json`) | ✅ |
-| Skills | `.opencode/skills/<nama>/SKILL.md` (V1 juga membaca `.claude/skills/`) | `.claude/skills/<nama>/SKILL.md` | ✅ |
-| Slash command | `.opencode/commands/<nama>.md` | Digabung ke skills; `.claude/commands/` masih jalan | ✅ |
-| Argumen command/skill | `$ARGUMENTS`, juga `$1`, `$2` | `$ARGUMENTS`, `$0`, `$1`, `$2` | ✅ `$ARGUMENTS`, ⚠️ posisi |
-| Sisipkan output shell | `` !`perintah` `` di command | `` !`perintah` `` di skill | ✅ |
-| Hooks | Plugin JavaScript/TypeScript di `.opencode/plugins/` | `hooks` di `settings.json` | ✅ |
-| Izin tool | `permission` di `opencode.json`, bisa per agent | `permissions` di `settings.json`, plus `allowed-tools` di skill | ✅ skill, ⚠️ detail lain |
-| Pilih model per command | Field `model` di frontmatter command | Field `model` di frontmatter skill | ✅ OpenCode, ⚠️ Claude Code |
-| Subagent | `.opencode/agents/<nama>.md`. Dipanggil otomatis oleh agent utama berdasarkan `description`, atau manual dengan `@nama` | `.claude/agents/`. Claude mendelegasikan tugas yang cocok dengan `description` | ✅ |
-| Riwayat sesi (*resume*) | `opencode -c` (sesi terakhir) atau `opencode -s` / `/sessions` | `claude -c` (sesi terakhir) atau `claude -r` (pilih sesi) | ✅ |
+| Instruksi project | `GEMINI.md` (juga mendukung `AGENTS.md` di root workspace) | `CLAUDE.md`. Dokumentasi resmi menyatakan tidak membaca `AGENTS.md`; sumber non-resmi menyebut versi baru bisa | ✅ Antigravity (`GEMINI.md` / `AGENTS.md`), ⚠️ `AGENTS.md` di Claude Code |
+| Instruksi global | `~/.gemini/GEMINI.md` (juga mendukung `~/.gemini/AGENTS.md`) | `~/.claude/CLAUDE.md` | ✅ |
+| Rules modular & aturan per folder | `.agent/rules/*.md` dengan YAML frontmatter dan 4 mode aktivasi: *Always On* (`trigger: always_on`), *Glob* (`trigger: glob`), *Model Decision* (`trigger: model_decision`), *Manual* (`trigger: manual` via `@nama`). Tidak otomatis memuat `AGENTS.md` / `GEMINI.md` di subfolder | `.claude/rules/` (tanpa `paths:` dimuat tiap sesi; dengan `paths:` berbasis glob), ditambah pemuatan `CLAUDE.md` di subfolder saat file dibaca | ✅ Antigravity (4 mode aktivasi), ⚠️ detail `paths:` Claude Code |
+| Skills | `.agent/skills/<nama>/SKILL.md` (global: `~/.gemini/antigravity/skills/`) | `.claude/skills/<nama>/SKILL.md` | ✅ |
+| Workflows / Slash commands | `.agent/workflows/<nama>.md` (global: `~/.gemini/antigravity/global_workflows/`), dipicu manual lewat `/nama` | Digabung ke skills; `.claude/commands/` masih jalan | ✅ |
+| MCP (Model Context Protocol) | `~/.gemini/antigravity/mcp_config.json` (dikelola di level global / UI IDE) | `.mcp.json` (project) dan `~/.claude.json` (global) | ✅ |
+| Riwayat sesi (*resume*) | Panel **Agent Manager** di IDE (daftar percakapan, manajemen workspace/worktree, dan peninjauan *Artifacts*) | `claude -c` (sesi terakhir) atau `claude -r` (pilih sesi) | ✅ |
 
-### Ada di Claude Code, belum ditemukan di OpenCode
+### Ada di Claude Code, belum ditemukan di Antigravity
 
-| Fitur | Penjelasan | Alternatif di OpenCode | Status |
+| Fitur | Penjelasan | Alternatif di Google Antigravity | Status |
 |---|---|---|---|
-| `agent-memory` (memori persisten subagent) | Properti `memory: user/project/local` di frontmatter `.claude/agents/*.md` otomatis menyediakan direktori `.claude/agent-memory/<nama>/MEMORY.md` beserta instruksi kelola memori bagi subagent lintas sesi. | Konvensi manual `.custom-opencode/agent-memory/<nama>/MEMORY.md` (contoh ada di branch ini pada agent `bug-tracker`) dengan menulis protokol baca/tulis file di system prompt agent, atau memakai MCP memori/knowledge graph eksternal. | ✅ fitur Claude Code, ✅ workaround file manual |
-| Field frontmatter skill yang kaya | `disable-model-invocation`, `argument-hint`, `allowed-tools`. OpenCode hanya mengenali `name`, `description`, `license`. Selain itu, di Claude Code argumen (`$ARGUMENTS`, `$1`, `$2`) bisa dipakai di **keduanya** (skill maupun command), sedangkan di OpenCode argumen **hanya bisa di command**, tidak di skill. | Batasi tool lewat `permission` di `opencode.json` (bisa per agent). Untuk argumen, wajib pakai command dengan `$ARGUMENTS` atau `$1`, `$2`, dst.; `description` command tampil sebagai petunjuk saat mengetik `/`. | ✅ |
-| Membatasi skill hanya untuk pemanggilan manual | Di Claude Code, `disable-model-invocation: true` membuat skill hanya jalan kalau diketik `/nama`; Claude tidak memakainya sendiri dari prompt. Di OpenCode skill tidak bisa dibatasi seperti itu: agent melihat daftar skill dan bisa memuatnya otomatis dari prompt biasa. Skill juga tetap bisa dipanggil manual, dengan menyebut namanya di prompt atau lewat command yang menyuruh agent memakai skill itu. | Agar hanya jalan saat dipicu manual, tulis langkahnya langsung di isi command, bukan di skill. Agar agent meminta persetujuan dulu sebelum memuat skill, atur `permission.skill` ke `ask` untuk skill itu. Menolak sepenuhnya (`deny`) kemungkinan juga menutup jalur manual lewat command, karena command memakai tool skill yang sama (kesimpulan, belum diuji). | ✅ perilaku default, ⚠️ `ask` dan `deny` |
-| `.claude/rules/` | Folder file aturan Markdown. Tanpa `paths:` di frontmatter, dimuat tiap sesi; dengan `paths:`, hanya saat Claude bekerja dengan file yang cocok dengan pola glob. | Folder `.custom-opencode/rule/` yang didaftarkan lewat `instructions` di `opencode.json` (contoh ada di branch ini). Rule dimuat tiap sesi, jadi tulis cakupannya di dalam file ("Berlaku hanya saat ..."). Cakupan per folder: `AGENTS.md` subfolder. Cakupan per tugas: skill. | ✅ fitur Claude Code, ✅ `AGENTS.md` subfolder, ⚠️ `instructions`, ⚠️ detail `paths:` |
-| File pribadi per project | `CLAUDE.local.md` dan `.claude/settings.local.json` (tidak di-commit). | Preferensi pribadi lintas project: `~/.config/opencode/AGENTS.md` dan `opencode.json` global. Khusus satu project: `.custom-opencode/rule/local.md` (di-gitignore) dan env `OPENCODE_CONFIG` (lihat bagian *Cakupan konfigurasi* di atas). | ✅ global, ⚠️ workaround local |
-| Output styles | Mengubah gaya jawaban agent. OpenCode hanya punya tema tampilan. | Tulis gaya jawaban di `AGENTS.md` (global untuk semua project). Atau buat agent kustom: isi file agent menjadi system prompt, sehingga bisa dipakai sebagai gaya tertentu (pindah dengan `Tab` jika mode primary). | ✅ system prompt agent, ⚠️ sebagai pengganti output style |
-| Plugin marketplace, status line, agent teams | Fitur Claude Code. | Belum dicek. | ⚠️ |
+| Custom Subagents terisolasi (`.claude/agents/`) | Claude mendelegasikan tugas ke subagent terisolasi dengan system prompt, model, dan izin tool sendiri berdasarkan `description`. | Workaround manual lewat workflow persona di `.agent/workflows/` (contoh di branch ini: `bug-tracker.md` dan `reviewer.md`), lalu jalankan pada percakapan terpisah di tab **Agent Manager** agar konteksnya tetap terisolasi. | ✅ fitur Claude Code, ⚠️ workaround manual |
+| `agent-memory` per subagent | Properti `memory: user/project/local` di frontmatter `.claude/agents/*.md` otomatis menyediakan direktori `.claude/agent-memory/<nama>/MEMORY.md` beserta protokol kelola memori lintas sesi. | Workaround manual lewat folder `.custom-antigravity/agent-memory/<nama>/MEMORY.md` dengan instruksi baca/tulis eksplisit di prompt workflow (contoh pada `.agent/workflows/bug-tracker.md`), atau memakai fitur **Knowledge Items** bawaan Antigravity untuk menyimpan pengetahuan lintas sesi secara otomatis. | ✅ fitur Claude Code, ⚠️ workaround manual |
+| Sisipkan output shell di command (`` !`perintah` ``) | Di Claude Code, sintaks `` !`perintah` `` di dalam skill/command langsung menjalankan perintah shell dan menyisipkan outputnya ke prompt sebelum dikirim ke model. | Workaround lewat instruksi eksplisit pada langkah pertama di dalam workflow agar agen menjalankan perintah shell tersebut terlebih dahulu (contoh di branch ini: langkah pertama `git diff HEAD` pada `.agent/workflows/review.md`). | ✅ fitur Claude Code, ✅ workaround instruksi |
+| Lifecycle Hooks (`PreToolUse`, `PostToolUse`) | Menjalankan skrip shell deterministik sebelum atau sesudah tool dipanggil untuk memblokir perintah berbahaya, memvalidasi input, atau menjalankan linter/formatter otomatis. | **Tidak ada alternatif.** Hanya dapat dituliskan sebagai instruksi atau larangan lunak di dalam `.agent/rules/` atau `GEMINI.md`. | ✅ fitur Claude Code, ⚠️ batas pendekatan Antigravity |
+| Config izin & keamanan repo (`.claude/settings.json`) | File JSON di level repository untuk menyeragamkan aturan allow/deny tool dan perintah terminal bagi seluruh tim yang meng-clone repo. | **Tidak ada alternatif.** Pengaturan izin tool dan eksekusi terminal diatur di pengaturan global IDE masing-masing developer. | ✅ fitur Claude Code, ⚠️ batas pendekatan Antigravity |
+| Lock `model` dan `allowed-tools` per skill/command | Properti frontmatter di skill/command Claude Code untuk mengunci model tertentu atau membatasi daftar tool yang boleh dipakai saat skill/command dijalankan. | **Tidak ada alternatif.** Pemilihan model dan izin tool berlaku per sesi percakapan, tidak bisa dikunci lewat frontmatter skill atau workflow (batasan seperti mode read-only pada `reviewer.md` hanya ditulis sebagai instruksi prompt). | ✅ fitur Claude Code, ⚠️ batas pendekatan Antigravity |
+| Mode CLI Headless / CI-CD (`claude -p`) | Menjalankan agen secara non-interaktif lewat terminal (`claude -p "..."`) untuk otomatisasi skrip shell, pre-commit, atau pipeline CI/CD. | **Tidak ada alternatif.** Antigravity berbasis GUI IDE. | ✅ fitur Claude Code, ⚠️ batas pendekatan Antigravity |
 
-### Perbedaan pendekatan (bukan fitur eksklusif)
+### Perbedaan pendekatan
 
-- **Skill dan command**: Claude Code menyatukannya, OpenCode memisahkannya. Skill dimuat oleh agent, command dipicu oleh pengguna.
-- **Hooks**: Claude Code memakai konfigurasi JSON plus script shell. OpenCode memakai kode plugin, yang juga bisa menambah tool baru.
-- **Agent**: OpenCode membedakan primary agent (dipilih pengguna, pindah dengan `Tab`) dan subagent (dipanggil agent utama atau lewat `@nama`). Pada dokumentasi Claude Code yang dibaca, yang dijelaskan hanya subagent yang didelegasikan oleh Claude. ⚠️ untuk sisi Claude Code.
-- **Kompatibilitas**: dokumentasi V1 OpenCode membaca `CLAUDE.md` dan `.claude/skills/` sebagai fallback. Untuk V2, fallback `CLAUDE.md` dinyatakan tidak berlaku, jadi gunakan `AGENTS.md`.
-
-Belum ada fitur yang jelas hanya dimiliki OpenCode. Yang berbeda terutama cara strukturnya.
+- **IDE visual (*Agent Manager*, *Artifacts*, browser bawaan) vs CLI**: Antigravity dirancang sebagai IDE visual yang berpusat pada **Agent Manager** untuk memantau dan mengelola banyak tugas paralel, **Artifacts** (rencana implementasi, task checklist, diff, dan ringkasan hasil) untuk peninjauan terstruktur oleh pengguna, serta **browser bawaan** untuk pengujian UI dan verifikasi visual. Sebaliknya, Claude Code berpusat pada alur kerja terminal/CLI yang mudah diotomatisasi dan digabungkan dengan skrip shell maupun CI/CD.
+- **Knowledge Items vs `MEMORY.md`**: Antigravity menyediakan fitur **Knowledge Items** bawaan di sisi IDE untuk merangkum konteks dan pembelajaran penting lintas sesi secara otomatis, sedangkan Claude Code memakai `CLAUDE.md` serta fitur `agent-memory` berbasis file Markdown di dalam repo. Agar memori investigasi bug tetap eksplisit, portabel, dan dapat dilacak Git di dalam repository, branch ini menambahkan konvensi manual `.custom-antigravity/agent-memory/<nama>/MEMORY.md`.
+- **4 mode aktivasi `.agent/rules/`**: Claude Code memisahkan aturan berdasarkan lokasi folder (`CLAUDE.md` di subfolder) dan pola file (`paths:` di `.claude/rules/`). Antigravity tidak otomatis memuat file instruksi di dalam subfolder, sebagai gantinya seluruh aturan modular dipusatkan di `.agent/rules/` dengan 4 mode aktivasi pada YAML frontmatter: `always_on` (selalu aktif), `glob` (aktif saat menyentuh pola file tertentu), `model_decision` (model membaca ringkasan `description` lalu memuat isi rule saat relevan), dan `manual` (aktif hanya saat pengguna menyebutkannya dengan `@nama`).
 
 ## Sumber
 
-- [OpenCode: Config](https://opencode.ai/docs/config.md)
-- [OpenCode: Instructions (V2)](https://opencode.ai/v2/docs/instructions/)
-- [OpenCode: Rules](https://opencode.ai/docs/rules/)
-- [OpenCode: Skills](https://opencode.ai/docs/skills)
-- [OpenCode: Commands](https://opencode.ai/docs/commands.md)
-- [OpenCode: Agents](https://opencode.ai/docs/agents.md)
-- [OpenCode: Plugins](https://opencode.ai/en/docs/plugins)
+- [Google Antigravity: Docs](https://antigravity.google/docs)
+- [Google Antigravity: Rules](https://antigravity.google/docs/rules)
+- [Google Antigravity: Skills](https://antigravity.google/docs/skills)
+- [Google Antigravity: MCP](https://antigravity.google/docs/mcp)
 - [Claude Code: Memory dan CLAUDE.md](https://code.claude.com/docs/en/claude-md)
 - [Claude Code: Memory (termasuk `.claude/rules/`)](https://code.claude.com/docs/en/memory.md)
 - [Claude Code: Skills](https://code.claude.com/docs/en/skills)

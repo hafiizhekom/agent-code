@@ -1,3 +1,8 @@
+---
+trigger: always_on
+description: Aturan umum penulisan kode, batasan ruang lingkup perubahan, keamanan secret, dan pelaporan hasil kerja.
+---
+
 # Aturan umum
 
 - Ikuti pola dan gaya kode yang sudah ada di file sekitar sebelum memperkenalkan pola baru.

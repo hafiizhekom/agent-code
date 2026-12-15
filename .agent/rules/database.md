@@ -1,10 +1,18 @@
+---
+trigger: glob
+globs: "database/**/*"
+description: Aturan migration, seeder, dan factory untuk pekerjaan di folder database/.
+---
+
 # Aturan folder database/
 
-Berlaku untuk pekerjaan di `database/` (migration, seeder, factory). File ini melengkapi `AGENTS.md` di root, bukan menggantikannya. Aturan umum project tetap mengikuti root.
+Berlaku untuk pekerjaan di `database/` (migration, seeder, factory). Aturan ini melengkapi `GEMINI.md` di root, bukan menggantikannya. Aturan umum project tetap mengikuti root.
 
 <!--
-PRINSIP AGENTS.md SUBFOLDER (hapus blok ini setelah menyalin):
-- Tulis hanya aturan khusus folder ini. Jangan mengulang isi AGENTS.md root.
+PRINSIP RULE GLOB DATABASE (hapus blok ini setelah menyalin):
+- Antigravity tidak otomatis memuat file instruksi di subfolder, sehingga aturan folder ini
+  ditempatkan di .agent/rules/ dengan trigger: glob agar aktif saat bekerja di database/.
+- Tulis hanya aturan khusus folder ini. Jangan mengulang isi GEMINI.md root.
 - Jangan membuat aturan yang bertentangan dengan root; file-file digabung dan konflik tidak diselesaikan otomatis.
 - Pendek dan spesifik. Satu layar sudah cukup.
 - Contoh di bawah memakai Laravel. Ganti sesuai stack project kamu.
