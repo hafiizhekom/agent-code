@@ -1,6 +1,6 @@
 # agent-coding: branch `opencode`
 
-Konfigurasi agent coding untuk [OpenCode](https://opencode.ai): instruksi, skills, dan command yang bisa disalin ke project sendiri.
+Konfigurasi agent coding untuk [OpenCode](https://opencode.ai): instruksi, skills, command, dan agent dengan memori persisten yang bisa disalin ke project sendiri.
 
 Ini satu dari beberapa branch di repo `agent-coding`, satu branch per tool. Gambaran semua branch ada di [README branch `main`](https://github.com/[username]/agent-coding/tree/main). Di branch ini, OpenCode dibandingkan dengan **Claude Code sebagai acuan**.
 
@@ -8,7 +8,9 @@ Ini satu dari beberapa branch di repo `agent-coding`, satu branch per tool. Gamb
 
 **Untuk satu project**: salin `AGENTS.md`, `opencode.json`, folder `.opencode/`, dan folder `.custom-opencode/` ke root project, lalu isi bagian yang bertanda `[...]`. Tiap file contoh berisi komentar singkat yang menjelaskan fungsinya; hapus komentar itu setelah disalin.
 
-Rule tambahan ada di `.custom-opencode/rules/` dan didaftarkan lewat field `instructions` di `opencode.json`. Tambah atau hapus file rule di folder itu tanpa mengubah config, karena yang didaftarkan adalah pola `*.md`.
+Folder `.custom-opencode/` berisi pengaturan tambahan non-bawaan:
+- `rule/` — rule tambahan yang didaftarkan lewat field `instructions` di `opencode.json` (pakai pola `*.md`, jadi tambah/hapus file rule tanpa perlu ubah config).
+- `agent-memory/<nama-agent>/MEMORY.md` — memori persisten per subagent yang dibaca dan ditulis lewat instruksi di prompt agent terkait (misalnya `bug-tracker.md`). Tambahkan ke `.gitignore` jika tidak ingin di-commit.
 
 **Untuk semua project (pribadi)**: salin ke folder global OpenCode.
 
@@ -56,14 +58,16 @@ Cek versi dengan `opencode --version` dan bandingkan dengan dokumentasi yang ses
 | Izin tool | `permission` di `opencode.json`, bisa per agent | `permissions` di `settings.json`, plus `allowed-tools` di skill | ✅ skill, ⚠️ detail lain |
 | Pilih model per command | Field `model` di frontmatter command | Field `model` di frontmatter skill | ✅ OpenCode, ⚠️ Claude Code |
 | Subagent | `.opencode/agents/<nama>.md`. Dipanggil otomatis oleh agent utama berdasarkan `description`, atau manual dengan `@nama` | `.claude/agents/`. Claude mendelegasikan tugas yang cocok dengan `description` | ✅ |
+| Riwayat sesi (*resume*) | `opencode -c` (sesi terakhir) atau `opencode -s` / `/sessions` | `claude -c` (sesi terakhir) atau `claude -r` (pilih sesi) | ✅ |
 
 ### Ada di Claude Code, belum ditemukan di OpenCode
 
 | Fitur | Penjelasan | Alternatif di OpenCode | Status |
 |---|---|---|---|
+| `agent-memory` (memori persisten subagent) | Properti `memory: user/project/local` di frontmatter `.claude/agents/*.md` otomatis menyediakan direktori `.claude/agent-memory/<nama>/MEMORY.md` beserta instruksi kelola memori bagi subagent lintas sesi. | Konvensi manual `.custom-opencode/agent-memory/<nama>/MEMORY.md` (contoh ada di branch ini pada agent `bug-tracker`) dengan menulis protokol baca/tulis file di system prompt agent, atau memakai MCP memori/knowledge graph eksternal. | ✅ fitur Claude Code, ✅ workaround file manual |
 | Field frontmatter skill yang kaya | `disable-model-invocation`, `argument-hint`, `allowed-tools`. OpenCode hanya mengenali `name`, `description`, `license`. Selain itu, di Claude Code argumen (`$ARGUMENTS`, `$1`, `$2`) bisa dipakai di **keduanya** (skill maupun command), sedangkan di OpenCode argumen **hanya bisa di command**, tidak di skill. | Batasi tool lewat `permission` di `opencode.json` (bisa per agent). Untuk argumen, wajib pakai command dengan `$ARGUMENTS` atau `$1`, `$2`, dst.; `description` command tampil sebagai petunjuk saat mengetik `/`. | ✅ |
 | Membatasi skill hanya untuk pemanggilan manual | Di Claude Code, `disable-model-invocation: true` membuat skill hanya jalan kalau diketik `/nama`; Claude tidak memakainya sendiri dari prompt. Di OpenCode skill tidak bisa dibatasi seperti itu: agent melihat daftar skill dan bisa memuatnya otomatis dari prompt biasa. Skill juga tetap bisa dipanggil manual, dengan menyebut namanya di prompt atau lewat command yang menyuruh agent memakai skill itu. | Agar hanya jalan saat dipicu manual, tulis langkahnya langsung di isi command, bukan di skill. Agar agent meminta persetujuan dulu sebelum memuat skill, atur `permission.skill` ke `ask` untuk skill itu. Menolak sepenuhnya (`deny`) kemungkinan juga menutup jalur manual lewat command, karena command memakai tool skill yang sama (kesimpulan, belum diuji). | ✅ perilaku default, ⚠️ `ask` dan `deny` |
-| `.claude/rules/` | Folder file aturan Markdown. Tanpa `paths:` di frontmatter, dimuat tiap sesi; dengan `paths:`, hanya saat Claude bekerja dengan file yang cocok dengan pola glob. | Folder `.custom-opencode/rules/` yang didaftarkan lewat `instructions` di `opencode.json` (contoh ada di branch ini). Rule dimuat tiap sesi, jadi tulis cakupannya di dalam file ("Berlaku hanya saat ..."). Cakupan per folder: `AGENTS.md` subfolder. Cakupan per tugas: skill. | ✅ fitur Claude Code, ✅ `AGENTS.md` subfolder, ⚠️ `instructions`, ⚠️ detail `paths:` |
+| `.claude/rules/` | Folder file aturan Markdown. Tanpa `paths:` di frontmatter, dimuat tiap sesi; dengan `paths:`, hanya saat Claude bekerja dengan file yang cocok dengan pola glob. | Folder `.custom-opencode/rule/` yang didaftarkan lewat `instructions` di `opencode.json` (contoh ada di branch ini). Rule dimuat tiap sesi, jadi tulis cakupannya di dalam file ("Berlaku hanya saat ..."). Cakupan per folder: `AGENTS.md` subfolder. Cakupan per tugas: skill. | ✅ fitur Claude Code, ✅ `AGENTS.md` subfolder, ⚠️ `instructions`, ⚠️ detail `paths:` |
 | File pribadi per project | `CLAUDE.local.md` dan `.claude/settings.local.json` (tidak di-commit). | Preferensi pribadi lintas project: `~/.config/opencode/AGENTS.md` dan `opencode.json` global. Khusus satu project: file rule yang di-gitignore dan didaftarkan di `instructions` (belum diuji). | ✅ global, ⚠️ gitignore |
 | Output styles | Mengubah gaya jawaban agent. OpenCode hanya punya tema tampilan. | Tulis gaya jawaban di `AGENTS.md` (global untuk semua project). Atau buat agent kustom: isi file agent menjadi system prompt, sehingga bisa dipakai sebagai gaya tertentu (pindah dengan `Tab` jika mode primary). | ✅ system prompt agent, ⚠️ sebagai pengganti output style |
 | Plugin marketplace, status line, agent teams | Fitur Claude Code. | Belum dicek. | ⚠️ |
@@ -89,7 +93,7 @@ Belum ada fitur yang jelas hanya dimiliki OpenCode. Yang berbeda terutama cara s
 - [Claude Code: Memory dan CLAUDE.md](https://code.claude.com/docs/en/claude-md)
 - [Claude Code: Memory (termasuk `.claude/rules/`)](https://code.claude.com/docs/en/memory.md)
 - [Claude Code: Skills](https://code.claude.com/docs/en/skills)
-- [Claude Code: Subagents](https://code.claude.com/docs/en/subagents.md)
+- [Claude Code: Subagents (termasuk `agent-memory`)](https://code.claude.com/docs/en/sub-agents.md)
 - [Claude Code: Hooks](https://code.claude.com/docs/en/hooks-guide)
 - [Claude Code: Settings](https://code.claude.com/docs/en/settings)
 - [Claude Code: Features overview](https://code.claude.com/docs/en/features-overview)
