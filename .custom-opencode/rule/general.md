@@ -1,8 +1,0 @@
-# Aturan umum
-
-- Ikuti pola dan gaya kode yang sudah ada di file sekitar sebelum memperkenalkan pola baru.
-- Satu permintaan, satu tujuan. Jangan merapikan atau merefaktor kode di luar permintaan.
-- Jangan menambah dependensi baru tanpa persetujuan.
-- Jangan menulis secret (password, token, API key) ke kode atau file konfigurasi yang di-commit.
-- Beri nama variabel dan fungsi yang deskriptif; hindari singkatan yang tidak umum.
-- Di akhir pekerjaan, jelaskan singkat apa yang berubah dan apa yang belum diverifikasi.
